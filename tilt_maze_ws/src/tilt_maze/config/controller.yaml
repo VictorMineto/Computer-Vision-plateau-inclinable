@@ -1,0 +1,25 @@
+controller_node:
+  ros__parameters:
+    rate: 30.0                      # Hz simulés
+    gains:
+      kp: 7.0                       # 1/s²
+      kd: 5.0                       # 1/s
+      ki: 0.0                       # 1/s³, inutile tant qu'aucun biais ne persiste
+      integral_limit: 0.10          # m/s², borne de la contribution intégrale
+    command:
+      max_rate: 0.349066            # rad/s, soit 20 degrés/s
+    path:
+      lookahead: 0.050              # m en ligne droite
+      corner_lookahead: 0.018       # m : on vise le virage tant qu'il est plus loin
+      corner_angle: 0.35            # rad, déviation qui compte comme un virage
+      search_window: 0.080          # m explorés vers l'avant pour situer la bille
+      braking_distance: 0.080       # m restants avant l'état BRAKING
+    mission:
+      loss_timeout: 0.20            # s simulées
+      recovery_observations: 5
+      max_observation_gap: 0.050    # s : au-delà, les mesures ne se suivent pas
+      startup_timeout: 20.0         # s simulées
+      run_timeout: 60.0             # s simulées depuis la première commande
+      success_distance: 0.015       # m
+      success_speed: 0.020          # m/s
+      success_duration: 1.0         # s
