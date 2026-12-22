@@ -1,0 +1,28 @@
+# Seuils HSV au format OpenCV : teinte 0-179, saturation et valeur 0-255.
+vision_node:
+  ros__parameters:
+    colors:
+      wall: {low: [100, 120, 80], high: [125, 255, 255]}
+      goal: {low: [45, 100, 80], high: [85, 255, 255]}
+      ball: {low: [5, 130, 60], high: [28, 255, 255]}
+      marker: {low: [140, 100, 80], high: [165, 255, 255]}
+    pose:
+      min_marker_area: 100.0        # px²
+      max_reprojection_error: 1.0   # px, moyenne quadratique
+      max_center_jump: 0.010        # m, le centre du plateau est un point fixe
+      max_tilt_jump: 0.05           # rad entre deux images valides consécutives
+    map:
+      resolution: 0.003             # m par cellule
+      frames: 10                    # images combinées
+      max_tilt: 0.0087              # rad : la carte se construit à plat
+    ball:
+      radius_tolerance: 0.35        # écart relatif au rayon attendu
+      min_fill: 0.60                # aire du contour / aire du cercle englobant
+      gate: 0.030                   # m autour de la position prédite
+      reset_after: 0.20             # s sans mesure avant d'oublier la prédiction
+    filter:
+      acceleration_noise: 0.8       # m/s², écart type de l'accélération inconnue
+      measurement_noise: 0.0005     # m
+    rectified:
+      resolution: 0.001             # m par pixel de la vue de diagnostic
+      decimation: 3                 # une image rectifiée sur trois
