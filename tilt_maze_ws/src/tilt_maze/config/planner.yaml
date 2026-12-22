@@ -1,0 +1,11 @@
+# Lu par le planificateur, et par le contrôleur et la vue de diagnostic pour
+# qu'ils raisonnent sur la même zone interdite.
+/**:
+  ros__parameters:
+    planning:
+      margin: 0.005                 # m ajoutés au rayon de la bille
+      preferred_clearance: 0.028    # m, en deçà le coût augmente
+      wall_penalty: 3.0             # surcoût maximal relatif près d'un mur
+      max_start_shift: 0.018        # m, si la bille touche un mur ou un coin
+      replan_distance: 0.020        # m d'écart au chemin avant de replanifier
+      min_period: 0.5               # s simulées entre deux tentatives
