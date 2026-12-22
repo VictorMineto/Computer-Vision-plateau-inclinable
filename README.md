@@ -1,0 +1,83 @@
+# Labyrinthe à plateau inclinable piloté par vision
+
+Une caméra regarde un labyrinthe posé sur un plateau à deux axes. À partir des
+seules images, le système repère les murs, suit la bille, calcule un chemin et
+incline le plateau pour amener la bille dans la cible, où il l'immobilise.
+
+Projet entièrement simulé : ROS 2 Jazzy, Gazebo Harmonic, OpenCV, Python.
+
+![Vue annotée d'un essai complet, accélérée](docs/demo.gif)
+
+*Vue produite par le système, accélérée environ trois fois. En pointillé, le
+chemin prévu ; en orange, le trajet observé ; en rouge, le point visé.*
+
+## Fonctionnement
+
+```text
+Caméra ──► vision ──► carte + cible ──► planificateur ──► chemin
+              │                                             │
+              └──────► position + vitesse ────────────► contrôleur
+                                                            │
+Plateau ◄──────────── angles de roulis et de tangage ───────┘
+```
+
+- **Vision.** Quatre repères donnent la pose 3D du plateau à chaque image
+  (`solvePnP`). Chaque pixel est ramené sur le plateau à la bonne hauteur, puis un
+  filtre de Kalman estime la vitesse de la bille.
+- **Planification.** A* sur une grille de 3 mm, avec marge de sécurité autour des
+  murs et simplification qui ne coupe jamais un obstacle.
+- **Commande.** Correcteur proportionnel-dérivé fondé sur le modèle d'une sphère
+  qui roule, `a = 5/7 g θ`, avec ralentissement avant les virages.
+- **Sûreté.** Une machine à états ramène le plateau à plat si la bille n'est plus
+  vue, si aucun chemin n'existe ou si le temps est écoulé.
+
+La caméra est la seule source de localisation. Un évaluateur séparé lit les
+positions exactes du simulateur pour noter les essais, sans rien renvoyer au
+contrôleur.
+
+[Comprendre le projet](docs/comprendre.md) explique chaque étape et les défauts
+rencontrés en route.
+
+## Résultats
+
+Dix essais de `maze` dans Gazebo, départ décalé jusqu'à 5 mm par axe, mêmes gains
+([CSV](docs/results/maze_seeds_0-9.csv)) :
+
+| Mesure | Objectif | Obtenu |
+|---|---|---|
+| Réussites, mesurées par l'évaluateur | 8 sur 10 | 10 sur 10 |
+| Durée simulée | moins de 60 s | 32,1 à 33,4 s |
+| Erreur médiane de localisation | moins de 5 mm | 0,1 mm |
+
+L'erreur est très faible parce que l'image simulée est parfaite : ni bruit, ni
+flou, ni reflets, ni distorsion. Elle ne prédit pas la précision d'un montage réel.
+
+Autres scénarios vérifiés dans Gazebo : impasse reconnue sans bouger le plateau,
+reprise après des coupures d'images de 0,5 s et 1 s, pause, redémarrage de la
+simulation, cible déplacée sans modifier le code.
+
+## Démarrer
+
+Sous Ubuntu 24.04 avec ROS 2 Jazzy, Gazebo Harmonic et les dépendances installés :
+
+```bash
+cd tilt_maze_ws
+colcon build --symlink-install
+source install/setup.bash
+ros2 launch tilt_maze demo.launch.py level:=maze
+```
+
+L'installation complète, y compris sous Windows avec WSL2, les réglages et la
+reproduction des essais sont dans le [README du workspace](tilt_maze_ws/README.md).
+
+## Limites
+
+- Les essais ont tourné avec un rendu logiciel, sans carte graphique, à environ
+  la moitié du temps réel.
+- Les ruptures d'éclairage et le bruit de caméra ne sont pas simulés.
+- La carte est construite une fois au départ : un mur déplacé en cours d'essai ne
+  serait pas vu.
+
+## Licence
+
+[MIT](LICENSE)
