@@ -1,0 +1,12 @@
+# Vérité terrain. Ce pont n'est lancé qu'avec evaluate:=true et seul
+# evaluator_node s'abonne à ces topics.
+- ros_topic_name: /evaluation/board_pose
+  gz_topic_name: /model/tilt_board/pose
+  ros_type_name: tf2_msgs/msg/TFMessage
+  gz_type_name: gz.msgs.Pose_V
+  direction: GZ_TO_ROS
+- ros_topic_name: /evaluation/ball_pose
+  gz_topic_name: /model/ball/pose
+  ros_type_name: tf2_msgs/msg/TFMessage
+  gz_type_name: gz.msgs.Pose_V
+  direction: GZ_TO_ROS

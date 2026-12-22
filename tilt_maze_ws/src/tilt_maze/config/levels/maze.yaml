@@ -1,0 +1,11 @@
+# Une case = 60 mm. '#' bloc plein, '.' libre, 'S' départ, 'G' arrivée.
+# Les guillemets sont obligatoires : sans eux, YAML lit '#' comme un commentaire.
+maze:
+  - "S..#...#.."
+  - ".#.#.#.#.#"
+  - ".#...#...#"
+  - ".#####.###"
+  - "...#...#.."
+  - "##.#.###.#"
+  - "...#.....#"
+  - ".#.#.###.G"

@@ -1,0 +1,14 @@
+# Dimensions générales du dispositif, en mètres, kilogrammes et radians.
+# Partagées par le générateur de monde et par les nœuds. Aucune position de
+# mur, de départ ou d'arrivée ici : elles appartiennent aux niveaux.
+/**:
+  ros__parameters:
+    board:
+      width: 0.600          # surface de jeu, axe x
+      height: 0.480         # surface de jeu, axe y
+      wall_height: 0.025
+      ball_radius: 0.012
+      goal_radius: 0.022
+      marker_x: 0.340       # les repères sont en (±marker_x, ±marker_y, 0)
+      marker_y: 0.280
+      max_tilt: 0.10472     # 6 degrés

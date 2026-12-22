@@ -1,0 +1,24 @@
+# Réglages propres à la simulation, lus uniquement par world_generator.py.
+cell_size: 0.060
+ball_mass: 0.020
+board_mass: 1.5
+gimbal_mass: 0.4
+surface_height: 0.250       # hauteur de la surface de jeu dans le monde
+marker_radius: 0.012
+start_jitter: 0.005         # décalage maximal du départ par axe si seed >= 0
+physics_step: 0.001
+friction: 0.8
+camera:
+  height: 0.900             # au-dessus du centre de la surface
+  width_px: 1024
+  height_px: 768
+  horizontal_fov: 1.0471976 # 60 degrés
+  rate: 30.0
+# Correcteur PI sur l'angle, amortissement porté par l'articulation : l'échelon
+# de consigne n'est donc jamais dérivé. Le terme intégral compense le poids de la
+# bille, qui sinon penche le plateau de 0,05 degré et la met en mouvement au repos.
+joint:
+  p_gain: 60.0
+  i_gain: 30.0
+  damping: 4.0
+  max_torque: 10.0

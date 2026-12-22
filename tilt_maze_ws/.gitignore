@@ -1,0 +1,13 @@
+# Produits par colcon
+build/
+install/
+log/
+
+# Résultats d'essais bruts
+results/
+
+__pycache__/
+*.pyc
+.pytest_cache/
+.vscode/
+.idea/
