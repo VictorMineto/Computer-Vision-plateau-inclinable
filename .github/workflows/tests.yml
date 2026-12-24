@@ -37,7 +37,9 @@ jobs:
     # Gazebo complet sans carte graphique : rendu logiciel de la caméra.
     needs: jazzy
     runs-on: ubuntu-24.04
-    container: ros:jazzy
+    container:
+      image: ros:jazzy
+      options: --shm-size=256m      # les images passent par la mémoire partagée
     timeout-minutes: 40
     defaults:
       run:

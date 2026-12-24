@@ -113,8 +113,7 @@ de la bille.
 | Pose fausse de 1° sur un plateau à plat | L'algorithme IPPE d'OpenCV est mal conditionné en vue frontale | Raffinement par moindres carrés, avec la vue frontale comme départ supplémentaire |
 | Erreur constante d'un demi-pixel | Gazebo et OpenCV ne placent pas l'origine de l'image au même endroit | Centre optique décalé de 0,5 pixel (`ros_utils.py`) |
 | Pose rejetée quand les deux axes sont en butée | Le seuil ignorait que deux inclinaisons de 6° en font 8,5 | Seuil multiplié par √2 |
-| Une image sur trois perdue | Mémoire partagée de Fast DDS trop petite pour une image de 2,3 Mo | `config/fastdds.xml` et livraison fiable des images |
+| Images perdues entre les nœuds, suivi parfois coupé une seconde | Mémoire partagée de Fast DDS trop petite pour une image de 2,3 Mo, et réglage ignoré à cause d'un nom de variable propre à une autre version | `config/fastdds.xml`, chargé par `FASTRTPS_DEFAULT_PROFILES_FILE` ; le test exige plus de 95 % d'images valides |
 | Bille déclarée perdue alors qu'elle est vue | Un message perdu retenait les suivants jusqu'à 0,5 s | Livraison sans garantie pour la position |
 | Bille arrêtée dans la cible, mais réussite tardive ou jamais déclarée | Une image sautée par une machine lente comptait comme une perte de vue | La vision signale les images sans mesure valide ; une image sautée est tolérée |
-| Suivi perdu sans cesse sur le serveur de tests, 57 % d'images valides | Le rendu sans carte graphique prenait tout le processeur | L'argument `speed` ralentit l'horloge simulée ; à 0,4, toutes les images sont traitées |
 | Bille qui roule au repos | Son poids penchait le plateau de 0,05° | Terme intégral dans l'asservissement des axes |

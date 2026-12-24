@@ -70,7 +70,6 @@ ros2 launch tilt_maze demo.launch.py level:=maze gui:=false
 | `control` | `true` | Lance vision, planification et commande |
 | `evaluate` | `false` | Lance l'évaluateur, qui arrête la démo à la fin de l'essai |
 | `report` | vide | CSV complété par l'évaluateur |
-| `speed` | `1.0` | Vitesse de simulation, à réduire (`0.4`) si la machine ne suit pas |
 | `disturbance` | `false` | Ajoute bruit, flou et lumière variable aux images (`config/disturbance.yaml`) |
 | `camera_outages` | vide | Coupures d'images `début:durée`, par exemple `8.0:0.5,14:1` |
 
@@ -136,7 +135,7 @@ ros2 run tilt_maze run_trials
 
 Dix essais de `maze`, graines 0 à 9, un monde neuf à chaque fois. Le tableau
 s'affiche à la fin et le CSV est écrit dans `results/<date>/trials.csv`, à côté
-des journaux. Options : `--level`, `--seeds 3 4`, `--output`, `--speed`, et `--disturbance`
+des journaux. Options : `--level`, `--seeds 3 4`, `--output`, et `--disturbance`
 pour rejouer la même série avec des images dégradées.
 
 La réussite **mesurée** est calculée à partir des poses exactes de Gazebo : bille
