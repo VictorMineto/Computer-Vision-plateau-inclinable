@@ -45,17 +45,20 @@ contrôleur.
 
 ## Résultats
 
-Dix essais de `maze` dans Gazebo, départ décalé jusqu'à 5 mm par axe, mêmes gains
-([CSV](docs/results/maze_seeds_0-9.csv)) :
+Deux séries de dix essais de `maze` dans Gazebo, avec les mêmes gains et un départ
+décalé jusqu'à 5 mm par axe. La seconde dégrade chaque image : bruit, flou,
+dominante de couleur, lumière inégale et variable.
 
-| Mesure | Objectif | Obtenu |
-|---|---|---|
-| Réussites, mesurées par l'évaluateur | 8 sur 10 | 10 sur 10 |
-| Durée simulée | moins de 60 s | 32,1 à 33,4 s |
-| Erreur médiane de localisation | moins de 5 mm | 0,1 mm |
+| Mesure | Objectif | [Images parfaites](docs/results/maze_seeds_0-9.csv) | [Images dégradées](docs/results/maze_disturbed_seeds_0-9.csv) |
+|---|---|---|---|
+| Réussites, mesurées par l'évaluateur | 8 sur 10 | 10 sur 10 | 10 sur 10 |
+| Durée simulée | moins de 60 s | 32,1 à 33,4 s | 33,9 à 41,3 s |
+| Erreur médiane de localisation | moins de 5 mm | 0,1 mm | 0,15 mm |
 
-L'erreur est très faible parce que l'image simulée est parfaite : ni bruit, ni
-flou, ni reflets, ni distorsion. Elle ne prédit pas la précision d'un montage réel.
+![Vue annotée pendant un essai avec images dégradées](docs/disturbance.jpg)
+
+*Un essai avec images dégradées. Ces défauts restent simulés : un montage réel
+ajouterait des reflets, de la distorsion et des erreurs de fabrication.*
 
 Autres scénarios vérifiés dans Gazebo : impasse reconnue sans bouger le plateau,
 reprise après des coupures d'images de 0,5 s et 1 s, pause, redémarrage de la

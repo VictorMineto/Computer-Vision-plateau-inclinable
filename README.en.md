@@ -47,17 +47,20 @@ controller.
 
 ## Results
 
-Ten runs of `maze` in Gazebo, start shifted by up to 5 mm per axis, same gains
-throughout ([CSV](docs/results/maze_seeds_0-9.csv)):
+Two series of ten `maze` runs in Gazebo, with the same gains and a start shifted by
+up to 5 mm per axis. The second series degrades every image with noise, blur, a
+color cast and uneven, changing light.
 
-| Metric | Goal | Result |
-|---|---|---|
-| Successful runs, as measured by the evaluator | 8 of 10 | 10 of 10 |
-| Simulated duration | under 60 s | 32.1 to 33.4 s |
-| Median localization error | under 5 mm | 0.1 mm |
+| Metric | Goal | [Perfect images](docs/results/maze_seeds_0-9.csv) | [Degraded images](docs/results/maze_disturbed_seeds_0-9.csv) |
+|---|---|---|---|
+| Successful runs, as measured by the evaluator | 8 of 10 | 10 of 10 | 10 of 10 |
+| Simulated duration | under 60 s | 32.1 to 33.4 s | 33.9 to 41.3 s |
+| Median localization error | under 5 mm | 0.1 mm | 0.15 mm |
 
-The error is this low because the simulated image is perfect: no noise, blur,
-reflections or distortion. It does not predict the accuracy of a physical build.
+![Annotated view during a run with degraded images](docs/disturbance.jpg)
+
+*A run with degraded images. These defects are still simulated: a physical build
+would add reflections, lens distortion and manufacturing errors.*
 
 Also checked in Gazebo: a maze with no solution is recognized without moving the
 board, and the system recovers from 0.5 s and 1 s camera outages, a pause and a

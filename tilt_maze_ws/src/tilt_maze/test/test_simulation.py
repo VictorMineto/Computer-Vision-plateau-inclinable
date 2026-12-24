@@ -16,18 +16,20 @@ pytestmark = pytest.mark.skipif(
     reason='définir TILT_MAZE_SIMULATION=1 pour lancer Gazebo')
 
 
-def simulate(level, directory):
+def simulate(level, directory, disturbance=False):
     """Lance un essai complet et renvoie le bilan de l'évaluateur."""
     report, log = directory / 'trials.csv', directory / 'launch.log'
-    finished = run_trial(level, seed=0, report=report, log=log, wall_timeout=600)
+    finished = run_trial(level, seed=0, report=report, log=log, wall_timeout=600,
+                         disturbance=disturbance)
     assert finished and report.exists(), log.read_text(encoding='utf-8')[-4000:]
     with report.open(encoding='utf-8') as stream:
         return next(csv.DictReader(stream))
 
 
-@pytest.mark.parametrize('level', ['open', 'maze'])
-def test_ball_reaches_the_goal(level, tmp_path):
-    row = simulate(level, tmp_path)
+@pytest.mark.parametrize('level, disturbance', [
+    ('open', False), ('maze', False), ('maze', True)])
+def test_ball_reaches_the_goal(level, disturbance, tmp_path):
+    row = simulate(level, tmp_path, disturbance)
     assert row['etat_final'] == 'SUCCESS'
     assert row['reussite_mesuree'] == '1'       # selon les poses exactes de Gazebo
     assert float(row['erreur_mediane_mm']) < 5

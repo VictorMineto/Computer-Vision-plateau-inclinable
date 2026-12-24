@@ -94,6 +94,18 @@ notions comptent ici.
   abonnés tardifs. La position de la bille est au contraire envoyée sans garantie
   de livraison : attendre un message perdu serait pire que de le sauter.
 
+## 7. Mettre la vision à l'épreuve : `disturbance.py`
+
+Une image simulée est trop propre : une couleur y a toujours la même valeur. Le
+mode `disturbance:=true` ajoute ce qu'une vraie caméra subirait, dans l'ordre
+physique : une lumière inégale qui varie dans le temps et une dominante de
+couleur, puis le flou de l'objectif, puis le bruit du capteur.
+
+La vision résiste grâce au format **HSV**, qui sépare la teinte de la luminosité.
+Quand la lumière baisse, l'orange reste orange : seule sa valeur diminue. Les
+formes comptent aussi, car un pixel bruité isolé n'a ni la taille ni la rondeur
+de la bille.
+
 ## Défauts rencontrés et corrigés
 
 | Symptôme | Cause | Correction |

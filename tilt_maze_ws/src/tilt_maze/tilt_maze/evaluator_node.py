@@ -22,7 +22,8 @@ from tilt_maze.ros_utils import LATCHED, now_seconds, require, run_node, to_seco
 FINAL_STATES = 'SUCCESS', 'TIMEOUT', 'NO_PATH'
 OBSERVE_AFTER_END = 1.0     # s simulées après l'état final
 MAX_DISTANCE, MAX_SPEED, MIN_STAY = 0.015, 0.020, 1.0
-FIELDS = ('niveau', 'graine', 'depart_x_mm', 'depart_y_mm', 'duree_s', 'etat_final', 'cause',
+FIELDS = ('niveau', 'graine', 'perturbations', 'depart_x_mm', 'depart_y_mm', 'duree_s',
+          'etat_final', 'cause',
           'reussite_annoncee', 'reussite_mesuree', 'maintien_mesure_s', 'erreur_mediane_mm',
           'erreur_p95_mm', 'images_valides_pct', 'pertes_de_suivi')
 
@@ -37,6 +38,7 @@ class EvaluatorNode(Node):
         super().__init__('evaluator_node')
         self.level = require(self, 'level')
         self.seed = require(self, 'seed')
+        self.disturbed = require(self, 'disturb')
         self.report = require(self, 'report')
         # L'évaluateur est un arbitre : lui peut lire la position réelle de G.
         grid = load_level(require(self, 'level_file'))
@@ -90,6 +92,7 @@ class EvaluatorNode(Node):
         begin = starts[0] if starts else end
         row = {
             'niveau': Path(self.level).stem, 'graine': self.seed,
+            'perturbations': int(self.disturbed),
             'depart_x_mm': f'{positions[0, 0] * 1000:.2f}',
             'depart_y_mm': f'{positions[0, 1] * 1000:.2f}',
             'duree_s': f'{end - begin:.2f}', 'etat_final': state,
