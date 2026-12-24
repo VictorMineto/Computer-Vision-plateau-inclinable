@@ -24,7 +24,7 @@ Plateau ◄──────────── angles de roulis et de tangage �
 - **Vision.** Quatre repères donnent la pose 3D du plateau à chaque image
   (`solvePnP`). Chaque pixel est ramené sur le plateau à la bonne hauteur, puis un
   filtre de Kalman estime la vitesse de la bille.
-- **Planification.** A* sur une grille de 3 mm, avec marge de sécurité autour des
+- **Planification.** Algo A* sur une grille de 3 mm, avec marge de sécurité autour des
   murs et simplification qui ne coupe jamais un obstacle.
 - **Commande.** Correcteur proportionnel-dérivé fondé sur le modèle d'une sphère
   qui roule, `a = 5/7 g θ`, avec ralentissement avant les virages.
@@ -33,10 +33,7 @@ Plateau ◄──────────── angles de roulis et de tangage �
 
 La caméra est la seule source de localisation. Un évaluateur séparé lit les
 positions exactes du simulateur pour noter les essais, sans rien renvoyer au
-contrôleur.
-
-[Comprendre le projet](docs/comprendre.md) explique chaque étape et les défauts
-rencontrés en route.
+contrôleur
 
 ## Résultats
 
@@ -70,14 +67,3 @@ ros2 launch tilt_maze demo.launch.py level:=maze
 L'installation complète, y compris sous Windows avec WSL2, les réglages et la
 reproduction des essais sont dans le [README du workspace](tilt_maze_ws/README.md).
 
-## Limites
-
-- Les essais ont tourné avec un rendu logiciel, sans carte graphique, à environ
-  la moitié du temps réel.
-- Les ruptures d'éclairage et le bruit de caméra ne sont pas simulés.
-- La carte est construite une fois au départ : un mur déplacé en cours d'essai ne
-  serait pas vu.
-
-## Licence
-
-[MIT](LICENSE)
