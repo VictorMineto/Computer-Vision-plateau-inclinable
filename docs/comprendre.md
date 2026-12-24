@@ -60,7 +60,7 @@ a = (5/7) g sin(θ) ≈ 7,0 θ
 ```
 
 Le 5/7 vient de l'énergie qui part dans la rotation. Les échelons mesurés dans
-Gazebo donnent 7,00 m/s² par radian, pour 7,007 en théorie.
+Gazebo donnent 7,01 m/s² par radian, comme la théorie.
 
 Le correcteur **proportionnel-dérivé** s'écrit `a = Kp (cible - p) - Kd v`. Le
 premier terme agit comme un ressort vers le point visé. Le second freine : sans

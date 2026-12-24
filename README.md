@@ -1,5 +1,8 @@
 # Labyrinthe à plateau inclinable piloté par vision
 
+[![tests](https://github.com/VictorMineto/Computer-Vision-plateau-inclinable/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/VictorMineto/Computer-Vision-plateau-inclinable/actions/workflows/tests.yml)
+ · Français · [English](README.en.md)
+
 Une caméra regarde un labyrinthe posé sur un plateau à deux axes. À partir des
 seules images, le système repère les murs, suit la bille, calcule un chemin et
 incline le plateau pour amener la bille dans la cible, où il l'immobilise.
@@ -10,6 +13,11 @@ Projet entièrement simulé : ROS 2 Jazzy, Gazebo Harmonic, OpenCV, Python.
 
 *Vue produite par le système, accélérée environ trois fois. En pointillé, le
 chemin prévu ; en orange, le trajet observé ; en rouge, le point visé.*
+
+![Le plateau dans Gazebo : murs bleus, bille orange, cible verte](docs/gazebo.png)
+
+*Le même labyrinthe dans Gazebo. Les quatre disques magenta servent de repères à
+la caméra, placée à la verticale.*
 
 ## Fonctionnement
 
@@ -33,7 +41,7 @@ Plateau ◄──────────── angles de roulis et de tangage �
 
 La caméra est la seule source de localisation. Un évaluateur séparé lit les
 positions exactes du simulateur pour noter les essais, sans rien renvoyer au
-contrôleur
+contrôleur.
 
 ## Résultats
 
@@ -66,4 +74,3 @@ ros2 launch tilt_maze demo.launch.py level:=maze
 
 L'installation complète, y compris sous Windows avec WSL2, les réglages et la
 reproduction des essais sont dans le [README du workspace](tilt_maze_ws/README.md).
-
