@@ -10,11 +10,11 @@ import statistics
 import subprocess
 
 
-def run_trial(level, seed, report, log, wall_timeout, disturbance=False):
+def run_trial(level, seed, report, log, wall_timeout, disturbance=False, speed=1.0):
     """Lance un essai. Renvoie False s'il n'a produit aucun bilan à temps."""
     command = ['ros2', 'launch', 'tilt_maze', 'demo.launch.py', f'level:={level}', 'gui:=false',
                f'seed:={seed}', 'evaluate:=true', f'report:={report}',
-               f'disturbance:={str(disturbance).lower()}']
+               f'disturbance:={str(disturbance).lower()}', f'speed:={speed}']
     # Partition propre à l'essai : aucun échange avec un autre Gazebo ouvert.
     environment = {**os.environ, 'GZ_PARTITION': f'tilt_maze_trial_{os.getpid()}_{seed}'}
     with log.open('w') as stream:
@@ -61,6 +61,8 @@ def main():
     parser.add_argument('--seeds', type=int, nargs='+', default=list(range(10)))
     parser.add_argument('--disturbance', action='store_true',
                         help='ajoute bruit, flou et lumière variable aux images')
+    parser.add_argument('--speed', type=float, default=1.0,
+                        help='vitesse de simulation, à réduire sur une machine lente')
     parser.add_argument('--output', type=Path, default=None,
                         help='répertoire des résultats (défaut : results/<date>)')
     parser.add_argument('--wall-timeout', type=float, default=400.0,
@@ -76,7 +78,7 @@ def main():
     for seed in arguments.seeds:
         print(f'Essai graine {seed}...', flush=True)
         if not run_trial(arguments.level, seed, report, output / f'seed_{seed}.log',
-                         arguments.wall_timeout, arguments.disturbance):
+                         arguments.wall_timeout, arguments.disturbance, arguments.speed):
             missing.append(seed)
     if report.exists():
         print_summary(report)

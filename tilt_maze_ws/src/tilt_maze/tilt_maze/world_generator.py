@@ -206,8 +206,8 @@ def _joint(name, parent, child, axis, max_tilt, joint):
       </plugin>'''
 
 
-def build_world(level, board, world, seed=-1):
-    """Renvoie le texte SDF du monde."""
+def build_world(level, board, world, seed=-1, speed=1.0):
+    """Renvoie le texte SDF du monde. speed : temps simulé par temps réel."""
     surface = world['surface_height']
     radius, mass = board['ball_radius'], world['ball_mass']
     inertia = 0.4 * mass * radius ** 2      # sphère pleine : 2/5 m r²
@@ -236,7 +236,7 @@ def build_world(level, board, world, seed=-1):
     <gravity>0 0 -9.81</gravity>
     <physics name="default" type="ignored">
       <max_step_size>{world['physics_step']}</max_step_size>
-      <real_time_factor>1.0</real_time_factor>
+      <real_time_factor>{speed}</real_time_factor>
     </physics>
     <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
     <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>

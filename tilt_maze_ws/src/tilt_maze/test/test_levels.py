@@ -59,6 +59,12 @@ def test_start_offset_is_bounded_and_reproducible():
     assert all(abs(value) <= 0.005 for offset in offsets for value in offset)
 
 
+def test_simulation_speed(levels, config_directory):
+    board, world = load_config(config_directory)
+    root = ElementTree.fromstring(build_world(levels['maze'], board, world, speed=0.4))
+    assert float(root.find('.//real_time_factor').text) == 0.4
+
+
 def test_world_physics(levels, config_directory):
     board, world = load_config(config_directory)
     root = ElementTree.fromstring(build_world(levels['maze'], board, world, seed=3))

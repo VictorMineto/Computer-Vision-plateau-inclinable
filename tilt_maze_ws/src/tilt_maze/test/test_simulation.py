@@ -11,6 +11,10 @@ import os
 import pytest
 from tilt_maze.run_trials import run_trial
 
+# Sans carte graphique, le rendu occupe presque tout le processeur. Ralentir
+# l'horloge simulée laisse à la vision le temps de traiter chaque image.
+SPEED = 0.4
+
 pytestmark = pytest.mark.skipif(
     os.environ.get('TILT_MAZE_SIMULATION') != '1',
     reason='définir TILT_MAZE_SIMULATION=1 pour lancer Gazebo')
@@ -20,7 +24,7 @@ def simulate(level, directory, disturbance=False):
     """Lance un essai complet et renvoie le bilan de l'évaluateur."""
     report, log = directory / 'trials.csv', directory / 'launch.log'
     finished = run_trial(level, seed=0, report=report, log=log, wall_timeout=600,
-                         disturbance=disturbance)
+                         disturbance=disturbance, speed=SPEED)
     assert finished and report.exists(), log.read_text(encoding='utf-8')[-4000:]
     with report.open(encoding='utf-8') as stream:
         row = next(csv.DictReader(stream))

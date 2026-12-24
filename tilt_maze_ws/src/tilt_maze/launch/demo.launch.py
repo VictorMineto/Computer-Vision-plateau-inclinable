@@ -35,7 +35,8 @@ def setup(context):
     board, world = load_config(config)
     directory = Path(tempfile.mkdtemp(prefix='tilt_maze_'))
     world_path = directory / 'world.sdf'
-    world_path.write_text(build_world(load_level(level_path), board, world, seed),
+    world_path.write_text(build_world(load_level(level_path), board, world, seed,
+                                      float(argument('speed'))),
                           encoding='utf-8')
 
     gui = is_true(argument('gui'))
@@ -99,6 +100,7 @@ def generate_launch_description():
         ('level', 'maze', "open, maze, blocked, ou chemin d'un fichier .yaml"),
         ('gui', 'true', 'affiche Gazebo et la vue de diagnostic'),
         ('seed', '-1', 'graine du décalage de départ ; -1 : centre exact de S'),
+        ('speed', '1.0', 'vitesse de simulation ; 0.4 convient à une machine lente'),
         ('control', 'true', 'lance la vision, la planification et la commande'),
         ('disturbance', 'false', 'ajoute bruit, flou et lumière variable aux images'),
         ('camera_outages', '', 'coupures simulées, début:durée en s, ex. 8.0:0.5,20:1'),
