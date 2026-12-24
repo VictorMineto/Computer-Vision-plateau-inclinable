@@ -39,7 +39,7 @@ flowchart TD
 Comme le plateau bouge, un même pixel ne correspond pas toujours au même endroit du
 labyrinthe. Les quatre disques magenta placés aux coins règlent ce problème : on
 connaît leur position réelle, donc leur position dans l'image suffit à calculer
-l'inclinaison du plateau (`solvePnP` dans OpenCV). On peut alors convertir la
+l'inclinaison du plateau (solvePnP dans OpenCV). On peut alors convertir la
 position de la bille en millimètres sur le plateau. Un filtre de Kalman lisse ces
 mesures et donne aussi la vitesse de la bille.
 
