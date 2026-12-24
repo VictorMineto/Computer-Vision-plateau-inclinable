@@ -23,7 +23,9 @@ def simulate(level, directory, disturbance=False):
                          disturbance=disturbance)
     assert finished and report.exists(), log.read_text(encoding='utf-8')[-4000:]
     with report.open(encoding='utf-8') as stream:
-        return next(csv.DictReader(stream))
+        row = next(csv.DictReader(stream))
+    print(row, log.read_text(encoding='utf-8')[-6000:])     # affiché en cas d'échec
+    return row
 
 
 @pytest.mark.parametrize('level, disturbance', [

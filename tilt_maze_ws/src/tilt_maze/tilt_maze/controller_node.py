@@ -3,7 +3,7 @@
 from geometry_msgs.msg import PointStamped
 from nav_msgs.msg import OccupancyGrid, Odometry, Path
 from rclpy.node import Node
-from std_msgs.msg import Float64, String
+from std_msgs.msg import Float64, Header, String
 from tilt_maze.control import Gains, PathFollower, SlewLimiter, TiltController
 from tilt_maze.mission import Mission, MissionConfig
 from tilt_maze.ros_utils import (
@@ -49,6 +49,7 @@ class ControllerNode(Node):
         self.create_subscription(PointStamped, '/maze/goal', self.on_goal, LATCHED)
         self.create_subscription(Path, '/maze/path', self.on_path, LATCHED)
         self.create_subscription(Odometry, '/maze/ball', self.on_ball, FRESH)
+        self.create_subscription(Header, '/maze/ball_missed', self.on_miss, FRESH)
         self.jump_handle = on_time_reset(self, self.reset)
         # Chronomètre en temps simulé : il s'arrête avec la simulation en pause,
         # mais continue si seules les images s'arrêtent.
@@ -77,6 +78,11 @@ class ControllerNode(Node):
             return
         position, velocity = message.pose.pose.position, message.twist.twist.linear
         self.mission.observe(stamp, (position.x, position.y), (velocity.x, velocity.y))
+
+    def on_miss(self, message):
+        stamp = to_seconds(message.stamp)
+        if stamp <= now_seconds(self) + 0.5:
+            self.mission.miss(stamp)
 
     def tick(self):
         now = now_seconds(self)

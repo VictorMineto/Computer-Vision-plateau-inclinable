@@ -91,13 +91,26 @@ class Mission:
         gap = None if self.ball_stamp is None else stamp - self.ball_stamp
         if gap is None or gap > self.config.max_observation_gap:
             self.streak = 0
-            self.streak_start = stamp
             self.settled_since = None
+        if self.streak == 0:
+            self.streak_start = stamp
         self.streak += 1
         self.ball_stamp = stamp
         self.position = np.asarray(position, dtype=float)
         self.velocity = np.asarray(velocity, dtype=float)
         self._check_arrival(stamp)
+
+    def miss(self, stamp):
+        """
+        Signale une image traitée sans mesure valide : la série est rompue.
+
+        Une image simplement sautée, faute de temps de calcul, ne passe pas ici.
+        Elle ne dit rien de la bille et reste tolérée jusqu'à max_observation_gap.
+        """
+        if self.ball_stamp is None or stamp > self.ball_stamp:
+            self.streak = 0
+            self.streak_start = None
+            self.settled_since = None
 
     def _check_arrival(self, stamp):
         if self.state not in MOVING:

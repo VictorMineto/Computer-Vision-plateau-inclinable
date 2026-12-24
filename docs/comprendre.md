@@ -115,4 +115,5 @@ de la bille.
 | Pose rejetée quand les deux axes sont en butée | Le seuil ignorait que deux inclinaisons de 6° en font 8,5 | Seuil multiplié par √2 |
 | Une image sur trois perdue | Mémoire partagée de Fast DDS trop petite pour une image de 2,3 Mo | `config/fastdds.xml` et livraison fiable des images |
 | Bille déclarée perdue alors qu'elle est vue | Un message perdu retenait les suivants jusqu'à 0,5 s | Livraison sans garantie pour la position |
+| Bille arrêtée dans la cible, mais réussite tardive ou jamais déclarée | Une image sautée par une machine lente comptait comme une perte de vue | La vision signale les images sans mesure valide ; une image sautée est tolérée |
 | Bille qui roule au repos | Son poids penchait le plateau de 0,05° | Terme intégral dans l'asservissement des axes |

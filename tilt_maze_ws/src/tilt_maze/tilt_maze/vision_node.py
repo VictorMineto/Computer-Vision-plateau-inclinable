@@ -6,6 +6,7 @@ from geometry_msgs.msg import PointStamped
 from nav_msgs.msg import OccupancyGrid, Odometry
 from rclpy.node import Node
 from sensor_msgs.msg import CameraInfo, Image
+from std_msgs.msg import Header
 from tilt_maze.geometry import Grid, rectify
 from tilt_maze.perception import (
     ColorRange, detect_ball, detect_markers, MapBuilder, PoseEstimator)
@@ -51,6 +52,8 @@ class VisionNode(Node):
         self.image_count = 0
 
         self.ball_publisher = self.create_publisher(Odometry, '/maze/ball', 10)
+        # Date de chaque image traitée sans mesure valide de la bille.
+        self.miss_publisher = self.create_publisher(Header, '/maze/ball_missed', 10)
         self.map_publisher = self.create_publisher(OccupancyGrid, '/maze/map', LATCHED)
         self.goal_publisher = self.create_publisher(PointStamped, '/maze/goal', LATCHED)
         self.view_publisher = self.create_publisher(Image, '/maze/debug/rectified', LATEST)
@@ -79,6 +82,7 @@ class VisionNode(Node):
         if pose is None:
             self.get_logger().warning(f'Pose rejetée : {self.estimator.reason}',
                                       throttle_duration_sec=1.0)
+            self.miss_publisher.publish(message.header)
             return
         if not self.map_ready and pose.tilt <= self.map_max_tilt:
             self.build_map(hsv, pose, message.header.stamp)
@@ -124,6 +128,7 @@ class VisionNode(Node):
             self.radius_tolerance, self.min_fill, self.tracker.predict_position(stamp))
         # Seule une mesure acceptée est publiée, jamais une simple prédiction.
         if position is None or not self.tracker.update(stamp, position):
+            self.miss_publisher.publish(Header(stamp=ros_stamp, frame_id=FRAME))
             return
         message = Odometry()
         message.header.stamp = ros_stamp

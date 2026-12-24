@@ -173,6 +173,7 @@ src/tilt_maze/
 | `/camera/image_raw`, `/camera/camera_info` | `Image`, `CameraInfo` | Caméra |
 | `/joint_states` | `JointState` | Angles mesurés |
 | `/maze/ball` | `Odometry` | Position et vitesse, uniquement sur mesure valide |
+| `/maze/ball_missed` | `Header` | Date d'une image traitée sans mesure valide |
 | `/maze/map`, `/maze/goal` | `OccupancyGrid`, `PointStamped` | Carte brute et cible, vues par la caméra |
 | `/maze/path` | `Path` | Chemin, vide si aucun passage |
 | `/maze/roll_cmd`, `/maze/pitch_cmd` | `Float64` | Consignes en radians |
