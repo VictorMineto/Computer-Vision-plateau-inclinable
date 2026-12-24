@@ -51,21 +51,24 @@ def cell_center(i, j, cell_size=0.060):
     return x, y
 
 
-def shortest_moves(level):
-    """Nombre minimal de déplacements de S à G (4 voisins), None si impasse."""
-    start, goal = level.find('S'), level.find('G')
-    distance = {start: 0}
+def distances(start, is_free):
+    """Nombre de déplacements (4 voisins) de start à chaque case atteignable."""
+    found = {start: 0}
     queue = deque([start])
     while queue:
         i, j = queue.popleft()
-        if (i, j) == goal:
-            return distance[goal]
         for cell in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
             inside = 0 <= cell[0] < ROWS and 0 <= cell[1] < COLUMNS
-            if inside and cell not in distance and not level.is_wall(*cell):
-                distance[cell] = distance[i, j] + 1
+            if inside and cell not in found and is_free(cell):
+                found[cell] = found[i, j] + 1
                 queue.append(cell)
-    return None
+    return found
+
+
+def shortest_moves(level):
+    """Nombre minimal de déplacements de S à G, None si impasse."""
+    found = distances(level.find('S'), lambda cell: not level.is_wall(*cell))
+    return found.get(level.find('G'))
 
 
 def merge_walls(level):

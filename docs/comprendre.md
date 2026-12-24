@@ -106,6 +106,32 @@ Quand la lumière baisse, l'orange reste orange : seule sa valeur diminue. Les
 formes comptent aussi, car un pixel bruité isolé n'a ni la taille ni la rondeur
 de la bille.
 
+## 8. Des labyrinthes jamais vus : `maze_generator.py`
+
+Réussir dix fois le même labyrinthe prouve la régularité, pas la capacité à
+s'adapter : les réglages pourraient convenir à ce seul parcours. Le générateur
+change donc les murs, le départ et la cible.
+
+**Creuser.** On part d'un bloc plein et on avance case par case dans une direction
+tirée au hasard, en revenant sur ses pas quand on est bloqué. C'est un **parcours en
+profondeur**. Une case n'est ouverte que si elle touche une seule case déjà ouverte :
+les couloirs ne se rejoignent jamais, et tout reste relié. On obtient un arbre, où
+un seul chemin mène à chaque case.
+
+**Ouvrir des boucles.** Dans un arbre, le planificateur n'a rien à choisir. On
+ouvre donc jusqu'à trois murs entre deux couloirs, pour créer des chemins
+concurrents. A* doit alors trouver le meilleur.
+
+**Placer la cible.** Un **parcours en largeur** donne la distance de chaque case au
+départ. La cible est la plus lointaine, entre 18 et 34 déplacements : assez pour que
+l'essai soit intéressant, pas trop pour tenir dans la minute accordée.
+
+**Rejouer.** Un générateur pseudo-aléatoire donne toujours la même suite pour une
+même **graine**. Un échec sur le labyrinthe 12 peut donc être rejoué à l'identique.
+
+La vision et la commande ignorent tout cela : `test_independence.py` interdit aux
+nœuds d'importer le générateur.
+
 ## Défauts rencontrés et corrigés
 
 | Symptôme | Cause | Correction |

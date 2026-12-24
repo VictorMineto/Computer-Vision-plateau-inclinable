@@ -58,14 +58,15 @@ Un scénario à la fois ; `Ctrl+C` pour arrêter.
 ros2 launch tilt_maze demo.launch.py level:=open
 ros2 launch tilt_maze demo.launch.py level:=maze
 ros2 launch tilt_maze demo.launch.py level:=blocked
+ros2 launch tilt_maze demo.launch.py level:=random
 ros2 launch tilt_maze demo.launch.py level:=maze gui:=false
 ```
 
 | Argument | Défaut | Rôle |
 |---|---|---|
-| `level` | `maze` | `open`, `maze`, `blocked`, ou chemin d'un fichier `.yaml` |
+| `level` | `maze` | `open`, `maze`, `blocked`, `random`, ou chemin d'un fichier `.yaml` |
 | `gui` | `true` | Fenêtre Gazebo et vue de diagnostic. `false` : rendu EGL sans écran |
-| `seed` | `-1` | Décale le départ de ±5 mm par axe ; `-1` : centre de la case |
+| `seed` | `-1` | Décale le départ de ±5 mm par axe ; `-1` : centre de la case. Avec `level:=random`, choisit aussi le labyrinthe ; `-1` : au hasard |
 | `debug` | `true` | Publie la vue annotée `/maze/debug/image` |
 | `control` | `true` | Lance vision, planification et commande |
 | `evaluate` | `false` | Lance l'évaluateur, qui arrête la démo à la fin de l'essai |
@@ -94,6 +95,19 @@ Sans fenêtre, regarder la vue annotée avec
 | `NO_PATH` inattendu | Regarder la zone interdite sur la vue ; `margin` dans `config/planner.yaml` |
 
 ## Changer de labyrinthe
+
+### Au hasard
+
+```bash
+ros2 launch tilt_maze demo.launch.py level:=random            # un nouveau à chaque fois
+ros2 launch tilt_maze demo.launch.py level:=random seed:=12   # toujours le même
+```
+
+La graine tirée est affichée au début du lancement, pour rejouer un essai.
+`ros2 run tilt_maze generate_maze --seed 12` affiche la grille sans simulateur, et
+`--output mon_niveau.yaml` l'enregistre.
+
+### À la main
 
 Copier `src/tilt_maze/config/levels/maze.yaml`, modifier la grille (8 lignes de
 10 caractères, un `S`, un `G`, lignes entre guillemets), puis :
@@ -142,10 +156,16 @@ La réussite **mesurée** est calculée à partir des poses exactes de Gazebo : 
 à moins de 15 mm du centre et sous 20 mm/s pendant une seconde. Elle est
 indépendante de la réussite **annoncée** par le contrôleur.
 
+Pour changer de labyrinthe à chaque essai :
+
+```bash
+ros2 run tilt_maze run_trials --level random --seeds $(seq 0 19)
+```
+
 ### Tests d'intégration
 
-`colcon test` ne lance pas Gazebo. Pour vérifier `open`, `maze` et `blocked` dans
-le simulateur, caméra comprise (quelques minutes, sans fenêtre) :
+`colcon test` ne lance pas Gazebo. Pour vérifier `open`, `maze`, `blocked` et un
+labyrinthe aléatoire dans le simulateur, caméra comprise (quelques minutes, sans fenêtre) :
 
 ```bash
 TILT_MAZE_SIMULATION=1 python3 -m pytest -v src/tilt_maze/test/test_simulation.py
@@ -163,7 +183,7 @@ src/tilt_maze/
 │   ├── geometry.py perception.py tracking.py     vision
 │   ├── planning.py control.py mission.py         décision, sans ROS
 │   ├── *_node.py                                 nœuds ROS 2
-│   ├── levels.py world_generator.py              génération du monde
+│   ├── levels.py maze_generator.py world_generator.py   génération du monde
 │   └── evaluation.py run_trials.py step_response.py   mesures
 └── test/              tests sur images synthétiques, et essais dans Gazebo
 ```

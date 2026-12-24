@@ -29,7 +29,7 @@ def simulate(level, directory, disturbance=False):
 
 
 @pytest.mark.parametrize('level, disturbance', [
-    ('open', False), ('maze', False), ('maze', True)])
+    ('open', False), ('maze', False), ('maze', True), ('random', False)])
 def test_ball_reaches_the_goal(level, disturbance, tmp_path):
     row = simulate(level, tmp_path, disturbance)
     assert row['etat_final'] == 'SUCCESS'

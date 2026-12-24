@@ -60,6 +60,18 @@ dominante de couleur, lumière inégale et variable.
 *Un essai avec images dégradées. Ces défauts restent simulés : un montage réel
 ajouterait des reflets, de la distorsion et des erreurs de fabrication.*
 
+### Labyrinthes jamais vus
+
+Pour vérifier que le système ne réussit pas seulement sur un parcours connu, un
+générateur produit des labyrinthes au hasard : murs, départ et cible changent à
+chaque graine. Sur [vingt labyrinthes différents](docs/results/random_mazes_0-19.csv),
+sans modifier un seul réglage, la bille a atteint la cible **20 fois sur 20**, en 24
+à 41 s simulées.
+
+![Quatre labyrinthes aléatoires résolus](docs/random_mazes.jpg)
+
+*Quatre de ces essais, à l'arrivée. En orange, le trajet observé de la bille.*
+
 Autres scénarios vérifiés dans Gazebo : impasse reconnue sans bouger le plateau,
 reprise après des coupures d'images de 0,5 s et 1 s, pause, redémarrage de la
 simulation, cible déplacée sans modifier le code.
@@ -73,6 +85,7 @@ cd tilt_maze_ws
 colcon build --symlink-install
 source install/setup.bash
 ros2 launch tilt_maze demo.launch.py level:=maze
+ros2 launch tilt_maze demo.launch.py level:=random     # un nouveau labyrinthe à chaque fois
 ```
 
 L'installation complète, y compris sous Windows avec WSL2, les réglages et la

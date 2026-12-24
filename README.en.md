@@ -62,6 +62,18 @@ color cast and uneven, changing light.
 *A run with degraded images. These defects are still simulated: a physical build
 would add reflections, lens distortion and manufacturing errors.*
 
+### Mazes it has never seen
+
+To check that the system does not just succeed on one known course, a generator
+builds random mazes: walls, start and target all change with the seed. On
+[twenty different mazes](docs/results/random_mazes_0-19.csv), without changing a
+single setting, the ball reached the target **20 times out of 20**, in 24 to 41
+simulated seconds.
+
+![Four random mazes, solved](docs/random_mazes.jpg)
+
+*Four of these runs, on arrival. The observed path of the ball is in orange.*
+
 Also checked in Gazebo: a maze with no solution is recognized without moving the
 board, and the system recovers from 0.5 s and 1 s camera outages, a pause and a
 simulation restart. Moving the target requires no code change.
@@ -75,6 +87,7 @@ cd tilt_maze_ws
 colcon build --symlink-install
 source install/setup.bash
 ros2 launch tilt_maze demo.launch.py level:=maze
+ros2 launch tilt_maze demo.launch.py level:=random     # a new maze every time
 ```
 
 Full installation steps (including Windows with WSL2), tuning and instructions to

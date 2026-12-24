@@ -8,7 +8,7 @@ import pytest
 PACKAGE = Path(__file__).parents[1] / 'tilt_maze'
 PLAYERS = ('vision_node', 'planner_node', 'controller_node')
 FORBIDDEN = {'tilt_maze.levels', 'tilt_maze.world_generator', 'tilt_maze.evaluation',
-             'tilt_maze.evaluator_node'}
+             'tilt_maze.evaluator_node', 'tilt_maze.maze_generator'}
 
 
 def imported_modules(name, seen):

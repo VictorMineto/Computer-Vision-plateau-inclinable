@@ -25,6 +25,7 @@ setup(
     entry_points={
         'console_scripts': [
             'generate_world = tilt_maze.world_generator:main',
+            'generate_maze = tilt_maze.maze_generator:main',
             'vision_node = tilt_maze.vision_node:main',
             'planner_node = tilt_maze.planner_node:main',
             'controller_node = tilt_maze.controller_node:main',

@@ -1,12 +1,13 @@
 """Lance le monde Gazebo, le pont et les nœuds du labyrinthe."""
 
 from pathlib import Path
+import random
 import tempfile
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (
-    DeclareLaunchArgument, EmitEvent, IncludeLaunchDescription, OpaqueFunction,
+    DeclareLaunchArgument, EmitEvent, IncludeLaunchDescription, LogInfo, OpaqueFunction,
     RegisterEventHandler, SetEnvironmentVariable)
 from launch.event_handlers import OnProcessExit
 from launch.events import Shutdown
@@ -14,6 +15,7 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from tilt_maze.levels import load_level
+from tilt_maze.maze_generator import generate_level, save_level
 from tilt_maze.world_generator import build_world, load_config
 
 
@@ -34,6 +36,13 @@ def setup(context):
 
     board, world = load_config(config)
     directory = Path(tempfile.mkdtemp(prefix='tilt_maze_'))
+    notes = []
+    if level == 'random':
+        if seed < 0:
+            seed = random.randrange(10000)
+        level_path = directory / 'random.yaml'
+        save_level(generate_level(seed), level_path, f'Labyrinthe aléatoire, graine {seed}.')
+        notes.append(LogInfo(msg=f'Labyrinthe aléatoire : level:=random seed:={seed}'))
     world_path = directory / 'world.sdf'
     world_path.write_text(build_world(load_level(level_path), board, world, seed),
                           encoding='utf-8')
@@ -60,7 +69,7 @@ def setup(context):
     # Nom lu par Fast DDS 2, la version de Jazzy. Fast DDS 3 l'a renommé FASTDDS_...
     transport = SetEnvironmentVariable('FASTRTPS_DEFAULT_PROFILES_FILE',
                                        str(config / 'fastdds.xml'))
-    actions = [transport, simulator, bridge('bridge', 'bridge.yaml')]
+    actions = [*notes, transport, simulator, bridge('bridge', 'bridge.yaml')]
     outages = argument('camera_outages')
     disturb = is_true(argument('disturbance'))
     faulty = disturb or bool(outages)
@@ -97,9 +106,9 @@ def setup(context):
 
 def generate_launch_description():
     arguments = (
-        ('level', 'maze', "open, maze, blocked, ou chemin d'un fichier .yaml"),
+        ('level', 'maze', "open, maze, blocked, random, ou chemin d'un fichier .yaml"),
         ('gui', 'true', 'affiche Gazebo et la vue de diagnostic'),
-        ('seed', '-1', 'graine du décalage de départ ; -1 : centre exact de S'),
+        ('seed', '-1', 'graine du décalage de départ, et du labyrinthe si level:=random'),
         ('control', 'true', 'lance la vision, la planification et la commande'),
         ('disturbance', 'false', 'ajoute bruit, flou et lumière variable aux images'),
         ('camera_outages', '', 'coupures simulées, début:durée en s, ex. 8.0:0.5,20:1'),
