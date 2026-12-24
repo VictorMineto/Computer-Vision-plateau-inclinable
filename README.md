@@ -52,7 +52,7 @@ dominante de couleur, lumière inégale et variable.
 | Mesure | Objectif | [Images parfaites](docs/results/maze_seeds_0-9.csv) | [Images dégradées](docs/results/maze_disturbed_seeds_0-9.csv) |
 |---|---|---|---|
 | Réussites, mesurées par l'évaluateur | 8 sur 10 | 10 sur 10 | 10 sur 10 |
-| Durée simulée | moins de 60 s | 32,1 à 33,6 s | 33,4 à 42,6 s |
+| Durée simulée | moins de 60 s | 32,0 à 33,1 s | 33,2 à 35,5 s |
 | Erreur médiane de localisation | moins de 5 mm | 0,1 mm | 0,15 mm |
 
 ![Vue annotée pendant un essai avec images dégradées](docs/disturbance.jpg)
