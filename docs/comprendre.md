@@ -116,4 +116,5 @@ de la bille.
 | Une image sur trois perdue | Mémoire partagée de Fast DDS trop petite pour une image de 2,3 Mo | `config/fastdds.xml` et livraison fiable des images |
 | Bille déclarée perdue alors qu'elle est vue | Un message perdu retenait les suivants jusqu'à 0,5 s | Livraison sans garantie pour la position |
 | Bille arrêtée dans la cible, mais réussite tardive ou jamais déclarée | Une image sautée par une machine lente comptait comme une perte de vue | La vision signale les images sans mesure valide ; une image sautée est tolérée |
+| Suivi perdu sans cesse sur le serveur de tests, 57 % d'images valides | Le rendu sans carte graphique prenait tout le processeur | L'argument `speed` ralentit l'horloge simulée ; à 0,4, toutes les images sont traitées |
 | Bille qui roule au repos | Son poids penchait le plateau de 0,05° | Terme intégral dans l'asservissement des axes |

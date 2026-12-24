@@ -54,7 +54,7 @@ color cast and uneven, changing light.
 | Metric | Goal | [Perfect images](docs/results/maze_seeds_0-9.csv) | [Degraded images](docs/results/maze_disturbed_seeds_0-9.csv) |
 |---|---|---|---|
 | Successful runs, as measured by the evaluator | 8 of 10 | 10 of 10 | 10 of 10 |
-| Simulated duration | under 60 s | 32.1 to 33.4 s | 33.9 to 41.3 s |
+| Simulated duration | under 60 s | 32.1 to 33.6 s | 33.4 to 42.6 s |
 | Median localization error | under 5 mm | 0.1 mm | 0.15 mm |
 
 ![Annotated view during a run with degraded images](docs/disturbance.jpg)
