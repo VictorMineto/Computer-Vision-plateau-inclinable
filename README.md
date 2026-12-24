@@ -1,5 +1,8 @@
 # Labyrinthe à plateau inclinable piloté par vision
 
+[![tests](https://github.com/VictorMineto/Computer-Vision-plateau-inclinable/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/VictorMineto/Computer-Vision-plateau-inclinable/actions/workflows/tests.yml)
+ · Français · [English](README.en.md)
+
 Une caméra regarde un labyrinthe posé sur un plateau à deux axes. À partir des
 seules images, le système repère les murs, suit la bille, calcule un chemin et
 incline le plateau pour amener la bille dans la cible, où il l'immobilise.
@@ -10,6 +13,11 @@ Projet entièrement simulé : ROS 2 Jazzy, Gazebo Harmonic, OpenCV, Python.
 
 *Vue produite par le système, accélérée environ trois fois. En pointillé, le
 chemin prévu ; en orange, le trajet observé ; en rouge, le point visé.*
+
+![Le plateau dans Gazebo : murs bleus, bille orange, cible verte](docs/gazebo.png)
+
+*Le même labyrinthe dans Gazebo. Les quatre disques magenta servent de repères à
+la caméra, placée à la verticale.*
 
 ## Fonctionnement
 
@@ -33,21 +41,24 @@ Plateau ◄──────────── angles de roulis et de tangage �
 
 La caméra est la seule source de localisation. Un évaluateur séparé lit les
 positions exactes du simulateur pour noter les essais, sans rien renvoyer au
-contrôleur
+contrôleur.
 
 ## Résultats
 
-Dix essais de `maze` dans Gazebo, départ décalé jusqu'à 5 mm par axe, mêmes gains
-([CSV](docs/results/maze_seeds_0-9.csv)) :
+Deux séries de dix essais de `maze` dans Gazebo, avec les mêmes gains et un départ
+décalé jusqu'à 5 mm par axe. La seconde dégrade chaque image : bruit, flou,
+dominante de couleur, lumière inégale et variable.
 
-| Mesure | Objectif | Obtenu |
-|---|---|---|
-| Réussites, mesurées par l'évaluateur | 8 sur 10 | 10 sur 10 |
-| Durée simulée | moins de 60 s | 32,1 à 33,4 s |
-| Erreur médiane de localisation | moins de 5 mm | 0,1 mm |
+| Mesure | Objectif | [Images parfaites](docs/results/maze_seeds_0-9.csv) | [Images dégradées](docs/results/maze_disturbed_seeds_0-9.csv) |
+|---|---|---|---|
+| Réussites, mesurées par l'évaluateur | 8 sur 10 | 10 sur 10 | 10 sur 10 |
+| Durée simulée | moins de 60 s | 32,0 à 33,1 s | 33,2 à 35,5 s |
+| Erreur médiane de localisation | moins de 5 mm | 0,1 mm | 0,15 mm |
 
-L'erreur est très faible parce que l'image simulée est parfaite : ni bruit, ni
-flou, ni reflets, ni distorsion. Elle ne prédit pas la précision d'un montage réel.
+![Vue annotée pendant un essai avec images dégradées](docs/disturbance.jpg)
+
+*Un essai avec images dégradées. Ces défauts restent simulés : un montage réel
+ajouterait des reflets, de la distorsion et des erreurs de fabrication.*
 
 Autres scénarios vérifiés dans Gazebo : impasse reconnue sans bouger le plateau,
 reprise après des coupures d'images de 0,5 s et 1 s, pause, redémarrage de la
@@ -66,4 +77,3 @@ ros2 launch tilt_maze demo.launch.py level:=maze
 
 L'installation complète, y compris sous Windows avec WSL2, les réglages et la
 reproduction des essais sont dans le [README du workspace](tilt_maze_ws/README.md).
-

@@ -60,7 +60,7 @@ a = (5/7) g sin(θ) ≈ 7,0 θ
 ```
 
 Le 5/7 vient de l'énergie qui part dans la rotation. Les échelons mesurés dans
-Gazebo donnent 7,00 m/s² par radian, pour 7,007 en théorie.
+Gazebo donnent 7,01 m/s² par radian, comme la théorie.
 
 Le correcteur **proportionnel-dérivé** s'écrit `a = Kp (cible - p) - Kd v`. Le
 premier terme agit comme un ressort vers le point visé. Le second freine : sans
@@ -94,6 +94,18 @@ notions comptent ici.
   abonnés tardifs. La position de la bille est au contraire envoyée sans garantie
   de livraison : attendre un message perdu serait pire que de le sauter.
 
+## 7. Mettre la vision à l'épreuve : `disturbance.py`
+
+Une image simulée est trop propre : une couleur y a toujours la même valeur. Le
+mode `disturbance:=true` ajoute ce qu'une vraie caméra subirait, dans l'ordre
+physique : une lumière inégale qui varie dans le temps et une dominante de
+couleur, puis le flou de l'objectif, puis le bruit du capteur.
+
+La vision résiste grâce au format **HSV**, qui sépare la teinte de la luminosité.
+Quand la lumière baisse, l'orange reste orange : seule sa valeur diminue. Les
+formes comptent aussi, car un pixel bruité isolé n'a ni la taille ni la rondeur
+de la bille.
+
 ## Défauts rencontrés et corrigés
 
 | Symptôme | Cause | Correction |
@@ -101,6 +113,7 @@ notions comptent ici.
 | Pose fausse de 1° sur un plateau à plat | L'algorithme IPPE d'OpenCV est mal conditionné en vue frontale | Raffinement par moindres carrés, avec la vue frontale comme départ supplémentaire |
 | Erreur constante d'un demi-pixel | Gazebo et OpenCV ne placent pas l'origine de l'image au même endroit | Centre optique décalé de 0,5 pixel (`ros_utils.py`) |
 | Pose rejetée quand les deux axes sont en butée | Le seuil ignorait que deux inclinaisons de 6° en font 8,5 | Seuil multiplié par √2 |
-| Une image sur trois perdue | Mémoire partagée de Fast DDS trop petite pour une image de 2,3 Mo | `config/fastdds.xml` et livraison fiable des images |
+| Images perdues entre les nœuds, suivi parfois coupé une seconde | Mémoire partagée de Fast DDS trop petite pour une image de 2,3 Mo, et réglage ignoré à cause d'un nom de variable propre à une autre version | `config/fastdds.xml`, chargé par `FASTRTPS_DEFAULT_PROFILES_FILE` ; le test exige plus de 95 % d'images valides |
 | Bille déclarée perdue alors qu'elle est vue | Un message perdu retenait les suivants jusqu'à 0,5 s | Livraison sans garantie pour la position |
+| Bille arrêtée dans la cible, mais réussite tardive ou jamais déclarée | Une image sautée par une machine lente comptait comme une perte de vue | La vision signale les images sans mesure valide ; une image sautée est tolérée |
 | Bille qui roule au repos | Son poids penchait le plateau de 0,05° | Terme intégral dans l'asservissement des axes |

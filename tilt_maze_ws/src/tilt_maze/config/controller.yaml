@@ -17,7 +17,7 @@ controller_node:
     mission:
       loss_timeout: 0.20            # s simulées
       recovery_observations: 5
-      max_observation_gap: 0.050    # s : au-delà, les mesures ne se suivent pas
+      max_observation_gap: 0.110    # s : tolère deux images sautées faute de calcul
       startup_timeout: 20.0         # s simulées
       run_timeout: 60.0             # s simulées depuis la première commande
       success_distance: 0.015       # m

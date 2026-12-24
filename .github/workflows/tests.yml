@@ -2,6 +2,7 @@ name: tests
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
@@ -31,3 +32,36 @@ jobs:
           source install/setup.bash
           colcon test --packages-select tilt_maze
           colcon test-result --verbose
+
+  simulation:
+    # Gazebo complet sans carte graphique : rendu logiciel de la caméra.
+    needs: jazzy
+    runs-on: ubuntu-24.04
+    container:
+      image: ros:jazzy
+      options: --shm-size=256m      # les images passent par la mémoire partagée
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+        working-directory: tilt_maze_ws
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dépendances
+        run: |
+          apt-get update
+          rosdep update
+          rosdep install --from-paths src --ignore-src -r -y
+          apt-get install -y libegl-mesa0 libgl1-mesa-dri
+      - name: Compilation
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --symlink-install
+      - name: Essais dans Gazebo
+        env:
+          TILT_MAZE_SIMULATION: '1'
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source install/setup.bash
+          python3 -m pytest -v -rP src/tilt_maze/test/test_simulation.py

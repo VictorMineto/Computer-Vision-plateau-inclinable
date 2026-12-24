@@ -164,7 +164,7 @@ def _gui():
         panel(name, 5, 5, '').format(content='')
         for name in ('GzSceneManager', 'InteractiveViewControl', 'CameraTracking'))
     control = panel(
-        'WorldControl', 121, 72,
+        'WorldControl', 180, 72,
         '<line own="left" target="left"/><line own="bottom" target="bottom"/>').format(
         content='<play_pause>true</play_pause><step>true</step><start_paused>false</start_paused>'
                 '<use_event>true</use_event>')

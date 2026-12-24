@@ -14,7 +14,7 @@ PATH = [(0.0, 0.0), GOAL]
 
 def make_mission():
     config = MissionConfig(
-        loss_timeout=0.20, recovery_observations=5, max_observation_gap=0.050,
+        loss_timeout=0.20, recovery_observations=5, max_observation_gap=0.110,
         startup_timeout=20.0, run_timeout=60.0, success_distance=0.015, success_speed=0.020,
         success_duration=1.0, braking_distance=0.080)
     return Mission(config, PathFollower(0.050, 0.018, 0.35, 0.080),
@@ -160,6 +160,30 @@ def test_interruption_resets_the_success_counter():
     assert simulation.mission.state is State.BRAKING
     simulation.run(0.2, position=GOAL)
     assert simulation.mission.state is State.SUCCESS
+
+
+def test_skipped_images_are_tolerated_but_invalid_ones_are_not():
+    """Sauter une image par manque de calcul n'est pas perdre la bille de vue."""
+    simulation = Simulation().start_tracking((0.15, 0.0))
+    for _ in range(5):
+        simulation.run(0.1, position=GOAL)
+        simulation.run(2 * FRAME)
+    assert simulation.mission.state is State.BRAKING
+    simulation.now += FRAME
+    simulation.mission.miss(simulation.now)     # image traitée, bille absente
+    simulation.run(0.9, position=GOAL)
+    assert simulation.mission.state is State.BRAKING
+    for _ in range(3):
+        simulation.run(2 * FRAME)
+        simulation.run(0.1, position=GOAL)
+    assert simulation.mission.state is State.SUCCESS
+
+
+def test_late_miss_does_not_break_a_newer_series():
+    simulation = Simulation().start_tracking()
+    before = simulation.mission.streak
+    simulation.mission.miss(simulation.now - 1.0)
+    assert simulation.mission.streak == before
 
 
 def test_loss_returns_to_neutral_with_the_slew_limit():

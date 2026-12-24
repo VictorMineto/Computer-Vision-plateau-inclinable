@@ -1,0 +1,11 @@
+# Défauts d'image ajoutés avec disturbance:=true. Une valeur nulle désactive
+# l'effet. La graine de l'essai fixe la direction, la phase et la dominante.
+camera_fault_node:
+  ros__parameters:
+    disturbance:
+      noise: 12.0               # écart type par pixel et par canal, sur 255
+      blur: 0.8                 # px, écart type du flou de l'objectif
+      gradient: 0.25            # écart relatif de lumière entre centre et bord
+      flicker: 0.20             # amplitude relative de la variation dans le temps
+      flicker_period: 7.0       # s simulées
+      tint: 0.06                # écart relatif maximal entre canaux de couleur

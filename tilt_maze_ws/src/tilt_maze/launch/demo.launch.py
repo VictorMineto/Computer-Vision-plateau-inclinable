@@ -57,14 +57,19 @@ def setup(context):
                     output='screen', parameters=[
                         {'config_file': str(config / filename), 'use_sim_time': True}])
 
-    transport = SetEnvironmentVariable('FASTDDS_DEFAULT_PROFILES_FILE',
+    # Nom lu par Fast DDS 2, la version de Jazzy. Fast DDS 3 l'a renommé FASTDDS_...
+    transport = SetEnvironmentVariable('FASTRTPS_DEFAULT_PROFILES_FILE',
                                        str(config / 'fastdds.xml'))
     actions = [transport, simulator, bridge('bridge', 'bridge.yaml')]
     outages = argument('camera_outages')
-    if outages:
-        actions.append(node('camera_fault_node', [{'outages': outages}]))
+    disturb = is_true(argument('disturbance'))
+    faulty = disturb or bool(outages)
+    if faulty:
+        actions.append(node('camera_fault_node', [
+            str(config / 'disturbance.yaml'),
+            {'outages': outages, 'disturb': disturb, 'seed': seed}]))
     if is_true(argument('control')):
-        image_topic = '/camera/image_faulty' if outages else '/camera/image_raw'
+        image_topic = '/camera/image_faulty' if faulty else '/camera/image_raw'
         actions += [
             node('vision_node', [str(config / 'vision.yaml')],
                  remappings=[('/camera/image_raw', image_topic)]),
@@ -80,7 +85,7 @@ def setup(context):
     if is_true(argument('evaluate')):
         evaluator = node('evaluator_node', [
             {'report': argument('report'), 'level': level, 'level_file': str(level_path),
-             'seed': seed}])
+             'seed': seed, 'disturb': disturb}])
         actions += [
             bridge('evaluation_bridge', 'bridge_evaluation.yaml'), evaluator,
             RegisterEventHandler(OnProcessExit(
@@ -96,6 +101,7 @@ def generate_launch_description():
         ('gui', 'true', 'affiche Gazebo et la vue de diagnostic'),
         ('seed', '-1', 'graine du décalage de départ ; -1 : centre exact de S'),
         ('control', 'true', 'lance la vision, la planification et la commande'),
+        ('disturbance', 'false', 'ajoute bruit, flou et lumière variable aux images'),
         ('camera_outages', '', 'coupures simulées, début:durée en s, ex. 8.0:0.5,20:1'),
         ('debug', 'true', 'publie la vue annotée /maze/debug/image'),
         ('evaluate', 'false', 'compare la vision aux poses exactes du simulateur'),

@@ -21,8 +21,10 @@ from tilt_maze.ros_utils import LATCHED, now_seconds, require, run_node, to_seco
 
 FINAL_STATES = 'SUCCESS', 'TIMEOUT', 'NO_PATH'
 OBSERVE_AFTER_END = 1.0     # s simulées après l'état final
+TRUTH_TIMEOUT = 20.0        # s simulées sans pose exacte avant d'abandonner
 MAX_DISTANCE, MAX_SPEED, MIN_STAY = 0.015, 0.020, 1.0
-FIELDS = ('niveau', 'graine', 'depart_x_mm', 'depart_y_mm', 'duree_s', 'etat_final', 'cause',
+FIELDS = ('niveau', 'graine', 'perturbations', 'depart_x_mm', 'depart_y_mm', 'duree_s',
+          'etat_final', 'cause',
           'reussite_annoncee', 'reussite_mesuree', 'maintien_mesure_s', 'erreur_mediane_mm',
           'erreur_p95_mm', 'images_valides_pct', 'pertes_de_suivi')
 
@@ -37,6 +39,7 @@ class EvaluatorNode(Node):
         super().__init__('evaluator_node')
         self.level = require(self, 'level')
         self.seed = require(self, 'seed')
+        self.disturbed = require(self, 'disturb')
         self.report = require(self, 'report')
         # L'évaluateur est un arbitre : lui peut lire la position réelle de G.
         grid = load_level(require(self, 'level_file'))
@@ -78,7 +81,16 @@ class EvaluatorNode(Node):
     def check_end(self):
         if not self.history or self.history[-1][1] not in FINAL_STATES:
             return
-        if now_seconds(self) - self.history[-1][0] < OBSERVE_AFTER_END:
+        now, end = now_seconds(self), self.history[-1][0]
+        # Une impasse est annoncée dès la première seconde, parfois avant que
+        # les poses exactes n'arrivent : on attend de les avoir observées aussi.
+        common = self.board.keys() & self.ball.keys()
+        if not common:
+            if now - end > TRUTH_TIMEOUT:
+                self.get_logger().error('Aucune pose exacte reçue : bilan impossible')
+                raise SystemExit
+            return
+        if now - max(end, min(common) * 1e-9) < OBSERVE_AFTER_END:
             return
         self.write(self.summarize())
         raise SystemExit
@@ -90,6 +102,7 @@ class EvaluatorNode(Node):
         begin = starts[0] if starts else end
         row = {
             'niveau': Path(self.level).stem, 'graine': self.seed,
+            'perturbations': int(self.disturbed),
             'depart_x_mm': f'{positions[0, 0] * 1000:.2f}',
             'depart_y_mm': f'{positions[0, 1] * 1000:.2f}',
             'duree_s': f'{end - begin:.2f}', 'etat_final': state,

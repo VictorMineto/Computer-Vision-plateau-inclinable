@@ -70,6 +70,7 @@ ros2 launch tilt_maze demo.launch.py level:=maze gui:=false
 | `control` | `true` | Lance vision, planification et commande |
 | `evaluate` | `false` | Lance l'évaluateur, qui arrête la démo à la fin de l'essai |
 | `report` | vide | CSV complété par l'évaluateur |
+| `disturbance` | `false` | Ajoute bruit, flou et lumière variable aux images (`config/disturbance.yaml`) |
 | `camera_outages` | vide | Coupures d'images `début:durée`, par exemple `8.0:0.5,14:1` |
 
 Sans fenêtre, regarder la vue annotée avec
@@ -134,11 +135,23 @@ ros2 run tilt_maze run_trials
 
 Dix essais de `maze`, graines 0 à 9, un monde neuf à chaque fois. Le tableau
 s'affiche à la fin et le CSV est écrit dans `results/<date>/trials.csv`, à côté
-des journaux. Options : `--level`, `--seeds 3 4`, `--output`.
+des journaux. Options : `--level`, `--seeds 3 4`, `--output`, et `--disturbance`
+pour rejouer la même série avec des images dégradées.
 
 La réussite **mesurée** est calculée à partir des poses exactes de Gazebo : bille
 à moins de 15 mm du centre et sous 20 mm/s pendant une seconde. Elle est
 indépendante de la réussite **annoncée** par le contrôleur.
+
+### Tests d'intégration
+
+`colcon test` ne lance pas Gazebo. Pour vérifier `open`, `maze` et `blocked` dans
+le simulateur, caméra comprise (quelques minutes, sans fenêtre) :
+
+```bash
+TILT_MAZE_SIMULATION=1 python3 -m pytest -v src/tilt_maze/test/test_simulation.py
+```
+
+GitHub exécute aussi ces essais à chaque envoi de code.
 
 ## Organisation
 
@@ -152,7 +165,7 @@ src/tilt_maze/
 │   ├── *_node.py                                 nœuds ROS 2
 │   ├── levels.py world_generator.py              génération du monde
 │   └── evaluation.py run_trials.py step_response.py   mesures
-└── test/              tests sans Gazebo, sur images synthétiques
+└── test/              tests sur images synthétiques, et essais dans Gazebo
 ```
 
 | Topic | Type | Contenu |
@@ -160,6 +173,7 @@ src/tilt_maze/
 | `/camera/image_raw`, `/camera/camera_info` | `Image`, `CameraInfo` | Caméra |
 | `/joint_states` | `JointState` | Angles mesurés |
 | `/maze/ball` | `Odometry` | Position et vitesse, uniquement sur mesure valide |
+| `/maze/ball_missed` | `Header` | Date d'une image traitée sans mesure valide |
 | `/maze/map`, `/maze/goal` | `OccupancyGrid`, `PointStamped` | Carte brute et cible, vues par la caméra |
 | `/maze/path` | `Path` | Chemin, vide si aucun passage |
 | `/maze/roll_cmd`, `/maze/pitch_cmd` | `Float64` | Consignes en radians |
