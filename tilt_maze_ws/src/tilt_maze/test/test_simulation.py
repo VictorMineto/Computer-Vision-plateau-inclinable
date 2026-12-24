@@ -28,7 +28,7 @@ def simulate(level, directory, disturbance=False):
     assert finished and report.exists(), log.read_text(encoding='utf-8')[-4000:]
     with report.open(encoding='utf-8') as stream:
         row = next(csv.DictReader(stream))
-    print(row, log.read_text(encoding='utf-8')[-6000:])     # affiché en cas d'échec
+    print(row, log.read_text(encoding='utf-8')[-6000:])     # montré en cas d'échec ou avec -rP
     return row
 
 

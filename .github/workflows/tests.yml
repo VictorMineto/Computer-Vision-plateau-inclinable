@@ -62,4 +62,4 @@ jobs:
         run: |
           source /opt/ros/jazzy/setup.bash
           source install/setup.bash
-          python3 -m pytest -v src/tilt_maze/test/test_simulation.py
+          python3 -m pytest -v -rP src/tilt_maze/test/test_simulation.py
